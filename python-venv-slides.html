@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambientes Virtuais em Python</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iYmciPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMWExYTJlO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwYTBhMTg7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2JnKSIvPgo8L3N2Zz4=');
+            background-size: cover;
+            background-position: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 60px 80px;
+            color: #fff;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide.image-slide {
+            padding: 0;
+            background: #000;
+        }
+
+        .slide.image-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(138, 180, 248, 0.5);
+            color: #8ab4f8;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #a78bfa;
+            text-shadow: 0 0 15px rgba(167, 139, 250, 0.4);
+        }
+
+        h3 {
+            font-size: 1.8em;
+            color: #60efff;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.8em;
+            color: #60efff;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .content {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        ul {
+            list-style: none;
+            font-size: 1.4em;
+            line-height: 1.6;
+        }
+
+        ul li {
+            margin: 12px 0;
+            padding-left: 35px;
+            position: relative;
+        }
+
+        ul li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #60efff;
+            font-size: 1.2em;
+        }
+
+        ul ul {
+            font-size: 0.85em;
+            margin-top: 8px;
+        }
+
+        code {
+            background: rgba(138, 180, 248, 0.1);
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #8ab4f8;
+            border: 1px solid rgba(138, 180, 248, 0.3);
+            font-size: 0.9em;
+        }
+
+        .section-divider {
+            background: linear-gradient(135deg, #4a148c 0%, #311b92 100%);
+            padding: 80px;
+        }
+
+        .section-divider h1 {
+            font-size: 5em;
+            color: #fff;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        button {
+            background: rgba(138, 180, 248, 0.2);
+            border: 2px solid #8ab4f8;
+            color: #fff;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: rgba(138, 180, 248, 0.4);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(138, 180, 248, 0.5);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-number {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            color: #8ab4f8;
+            font-size: 1.5em;
+            z-index: 1000;
+        }
+
+        .highlight {
+            color: #a78bfa;
+            font-weight: bold;
+        }
+
+        .small-text {
+            font-size: 0.85em;
+            color: #b0b0b0;
+        }
+
+        .warning {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #51cf66;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 1.3em;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 2px solid rgba(138, 180, 248, 0.3);
+        }
+
+        th {
+            background: rgba(138, 180, 248, 0.2);
+            color: #60efff;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- ============================================ -->
+        <!-- SLIDE 1: IMAGEM -->
+        <!-- TROQUE "caminho/para/sua/imagem.jpg" pelo caminho da sua foto! -->
+        <!-- ============================================ -->
+        <div class="slide image-slide active">
+            <img src="/home/mira/Desktop/ambientes_virtuais/test.jpeg" alt="Imagem de Capa">
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 2: TÍTULO -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h1>Ambientes Virtuais em Python</h1>
+            <div class="subtitle">venv, pyenv, Poetry e por que a Segurança começa aqui</div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 3: AGENDA -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>A Agenda de Hoje</h2>
+            <div class="content">
+                <ul style="font-size: 1.4em;">
+                    <li>O Problema: O "Inferno das Dependências"</li>
+                    <li>DEMO 1: O Caminho do Caos (Ambiente Global)</li>
+                    <li>DEMO 2: O Padrão Mínimo (Isolando com venv)</li>
+                    <li>DEMO 3: O Mundo Real (Gerenciando Versões com pyenv)</li>
+                    <li>DEMO 4: A Solução Robusta (Poetry)</li>
+                    <li>Conclusão e Recomendações</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 4: O PORQUÊ - DEPENDÊNCIAS -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>O "Porquê": O Que São Dependências?</h2>
+            <div class="content">
+                <ul>
+                    <li><span class="highlight">Bibliotecas (Libs):</span> Caixas de ferramentas que importamos
+                        <ul>
+                            <li>Ex: <code>requests</code> (para HTTP), <code>pandas</code> (para dados)</li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">Frameworks:</span> Esqueletos que ditam a estrutura do projeto
+                        <ul>
+                            <li>Ex: <code>Django</code>, <code>FastAPI</code> (para web)</li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">Ponto Chave:</span> Seu projeto <em>depende</em> desses códigos para funcionar</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 5: PIP -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>O Básico: pip (Pip Installs Packages)</h2>
+            <div class="content">
+                <ul>
+                    <li><span class="highlight">O que é?</span> A "App Store" do Python. O gerenciador de pacotes oficial</li>
+                    <li><span class="highlight">Como funciona?</span> Baixa pacotes do <strong>PyPI</strong> (Python Package Index)
+                        <ul>
+                            <li><code>pip install requests</code></li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">Onde ele instala?</span> Por padrão, em um local <strong>GLOBAL</strong> do sistema</li>
+                    <li><span class="small-text">Comandos pip são universais: Linux, macOS e Windows</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 6: O PROBLEMA -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>O Problema: O "Inferno das Dependências"</h2>
+            <div class="content">
+                <ul style="font-size: 1.3em;">
+                    <li><span class="highlight">Cenário (Ambiente Global):</span>
+                        <ul>
+                            <li><strong>Projeto A</strong> (legado) precisa de <code>Flask==2.2.5</code></li>
+                            <li><strong>Projeto B</strong> (novo) precisa de <code>Flask==3.0.0</code></li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">A Realidade:</span>
+                        <ul>
+                            <li>Você roda <code>pip install Flask==3.0.0</code></li>
+                            <li>O pip global <strong>sobrescreve</strong> o Flask 2.2.5</li>
+                            <li>O <strong>Projeto A quebra</strong> 💥</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 7: ALERTA RISCO GLOBAL -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>⚠️ ALERTA: NUNCA use sudo pip install</h2>
+            <div class="content">
+                <ul style="font-size: 1.3em;">
+                    <li><span class="highlight">Linux/macOS:</span> Ferramentas <strong>críticas</strong> do sistema usam Python:
+                        <ul>
+                            <li><code>dnf</code> / <code>yum</code> (Gerenciador de pacotes)</li>
+                            <li><code>firewalld</code> (Firewall)</li>
+                            <li>Scripts de inicialização do sistema</li>
+                        </ul>
+                    </li>
+                    <li><span class="warning">Risco:</span> Atualizar uma biblioteca com <code>sudo pip</code> pode <strong>quebrar seu sistema operacional</strong> 🔥</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 8: DEMO 1 - CAOS -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>DEMO 1: O "Caminho do Caos" (Sem venv)</h2>
+            <div class="content">
+                <ul style="font-size: 1.15em;">
+                    <li><span class="highlight">Passo 1: Projeto Legado</span>
+                        <ul>
+                            <li><code>mkdir projeto-legado && cd projeto-legado</code></li>
+                            <li><code>pip install Flask==2.2.5</code></li>
+                            <li><span class="small-text">(Instalado GLOBALMENTE)</span></li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">Passo 2: Projeto Moderno</span>
+                        <ul>
+                            <li><code>cd .. && mkdir projeto-moderno</code></li>
+                            <li><code>pip install Flask==3.0.0</code></li>
+                            <li><span class="warning">Sobrescreve o Flask 2.2.5!</span></li>
+                        </ul>
+                    </li>
+                    <li><span class="warning">Passo 3: A Bomba</span>
+                        <ul>
+                            <li><code>cd ../projeto-legado</code></li>
+                            <li><code>flask run</code></li>
+                            <li><strong>FALHA! 💥</strong></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 9: RISCO DE SEGURANÇA DEMO 1 -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>⚠️ Risco de Segurança (DEMO 1)</h2>
+            <div class="content">
+                <ul style="font-size: 1.2em;">
+                    <li><span class="warning">1. Quebra de Ferramentas do Sistema:</span>
+                        <ul>
+                            <li><code>sudo pip install</code> atualiza libs globais</li>
+                            <li><code>firewalld</code> para de funcionar</li>
+                            <li><strong>Resultado:</strong> Servidor vulnerável 🔓</li>
+                        </ul>
+                    </li>
+                    <li><span class="warning">2. Auditoria Impossível:</span>
+                        <ul>
+                            <li><code>pip freeze</code> global = centenas de pacotes</li>
+                            <li>Você não sabe quais CVEs são do seu app</li>
+                            <li>Cada lib extra = nova <strong>superfície de ataque</strong></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 10: SOLUÇÃO 1 - VENV CONCEITO -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>Solução Nível 1: venv</h2>
+            <div class="content">
+                <ul>
+                    <li><span class="highlight">O que é?</span> Módulo nativo do Python (desde v3.3)</li>
+                    <li><span class="highlight">O que faz?</span> Cria ambiente <strong>isolado</strong> por projeto</li>
+                    <li><span class="highlight">Como?</span> Cada projeto tem sua pasta <code>site-packages</code>
+                        <ul>
+                            <li>Bibliotecas do "Projeto A" ficam <em>separadas</em> do "Projeto B"</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 11: DEMO 2 - VENV -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>DEMO 2: O "Padrão Mínimo" (venv)</h2>
+            <div class="content">
+                <ul style="font-size: 1.05em;">
+                    <li><span class="highlight">Projeto Legado (Isolado)</span>
+                        <ul>
+                            <li><code>cd projeto-legado</code></li>
+                            <li><code>python3.11 -m venv .venv</code></li>
+                            <li><strong>Linux/macOS:</strong> <code>source .venv/bin/activate</code></li>
+                            <li><strong>Windows:</strong> <code>.\.venv\Scripts\Activate.ps1</code></li>
+                            <li><code>(.venv) $ pip install Flask==2.2.5</code></li>
+                            <li><code>(.venv) $ pip freeze > requirements.txt</code></li>
+                            <li><code>(.venv) $ deactivate</code></li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">Projeto Moderno (Isolado)</span>
+                        <ul>
+                            <li><code>cd ../projeto-moderno</code></li>
+                            <li><code>python3.11 -m venv .venv</code></li>
+                            <li><code>source .venv/bin/activate</code></li>
+                            <li><code>(.venv) $ pip install Flask==3.0.0</code></li>
+                        </ul>
+                    </li>
+                    <li><span class="success">✅ Ambiente global limpo!</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 12: BENEFÍCIO SEGURANÇA VENV -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>💡 Benefício de Segurança (venv)</h2>
+            <div class="content">
+                <ul style="font-size: 1.3em;">
+                    <li><span class="success">1. Auditoria Limpa (SCA):</span>
+                        <ul>
+                            <li><code>requirements.txt</code> é <em>mínimo</em> e <em>preciso</em></li>
+                            <li>Ferramentas SCA (<code>snyk</code>, <code>safety</code>) sem falsos positivos</li>
+                        </ul>
+                    </li>
+                    <li><span class="success">2. Contenção de Ameaças:</span>
+                        <ul>
+                            <li><strong>Typosquatting:</strong> <code>requesrs</code> vs <code>requests</code></li>
+                            <li><strong>Com venv:</strong> Malware limitado ao projeto</li>
+                            <li><strong>Sem venv (sudo):</strong> Malware como <em>root</em> 💀</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 13: PORÉM DO VENV -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>O Problema que venv Não Resolve</h2>
+            <div class="content">
+                <ul style="font-size: 1.4em;">
+                    <li>venv isola <em>pacotes</em>, mas <strong>usa a versão do Python que o criou</strong></li>
+                    <li><span class="highlight">E se...</span>
+                        <ul>
+                            <li><strong>Projeto A</strong> precisa de <strong>Python 3.7</strong>?</li>
+                            <li><strong>Projeto B</strong> precisa de <strong>Python 3.11</strong>?</li>
+                        </ul>
+                    </li>
+                    <li>Flask 2.2.5 não é compatível com Python 3.12+</li>
+                    <li>Flask 3.0.0 <strong>exige</strong> Python 3.8+</li>
+                    <li><span class="warning">venv sozinho não resolve!</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 14: SOLUÇÃO 2 - PYENV CONCEITO -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>Solução Nível 2: pyenv</h2>
+            <div class="content">
+                <ul>
+                    <li><span class="highlight">O que é?</span> Gerencia <em>múltiplas versões do Python</em></li>
+                    <li><span class="highlight">O que NÃO faz?</span> Não gerencia pacotes (use pip/venv)</li>
+                    <li><span class="highlight">Comandos:</span>
+                        <ul>
+                            <li><code>pyenv install 3.7.13</code></li>
+                            <li><code>pyenv install 3.11.5</code></li>
+                            <li><code>pyenv local 3.7.13</code> (Define versão na pasta)</li>
+                        </ul>
+                    </li>
+                    <li><span class="small-text">Windows: Use <code>pyenv-win</code></span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 15: DEMO 3 - PYENV -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>DEMO 3: O "Mundo Real" (pyenv + venv)</h2>
+            <div class="content">
+                <ul style="font-size: 1.05em;">
+                    <li><span class="highlight">Instalar Pythons</span>
+                        <ul>
+                            <li><code>pyenv install 3.7.13</code></li>
+                            <li><code>pyenv install 3.11.5</code></li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">Projeto Legado (Python 3.7)</span>
+                        <ul>
+                            <li><code>cd projeto-legado</code></li>
+                            <li><code>pyenv local 3.7.13</code></li>
+                            <li><code>python -m venv .venv</code></li>
+                            <li><code>source .venv/bin/activate</code></li>
+                            <li><code>python --version</code> → Python 3.7.13</li>
+                            <li><code>pip install Flask==2.2.5</code></li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">Projeto Moderno (Python 3.11)</span>
+                        <ul>
+                            <li><code>cd ../projeto-moderno</code></li>
+                            <li><code>pyenv local 3.11.5</code></li>
+                            <li><code>python -m venv .venv && source .venv/bin/activate</code></li>
+                            <li><code>python --version</code> → Python 3.11.5</li>
+                            <li><code>pip install Flask==3.0.0</code></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 16: BENEFÍCIO SEGURANÇA PYENV -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>💡 Benefício de Segurança (pyenv)</h2>
+            <div class="content">
+                <ul style="font-size: 1.25em;">
+                    <li><span class="success">1. Gestão de EOL:</span>
+                        <ul>
+                            <li>Python 3.7 é <strong>EOL</strong> (sem patches)</li>
+                            <li>pyenv <em>isola</em> projetos legados</li>
+                            <li><code>cat .python-version</code> mostra risco</li>
+                        </ul>
+                    </li>
+                    <li><span class="success">2. Resposta Rápida a CVEs:</span>
+                        <ul>
+                            <li><strong>CVE na lib <code>ssl</code> do Python</strong></li>
+                            <li><strong>Com pyenv:</strong> <code>pyenv install 3.11.6</code> (minutos)</li>
+                            <li><strong>Sem pyenv:</strong> Esperar distribuição (dias)</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 17: PORÉM DO PIP -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>O Problema que pip Não Resolve</h2>
+            <div class="content">
+                <ul style="font-size: 1.4em;">
+                    <li><code>requirements.txt</code> tem 3 falhas graves:</li>
+                    <li><span class="warning">1. Resolução Fraca:</span> pip não resolve conflitos complexos</li>
+                    <li><span class="warning">2. Mistura Dependências:</span> prod (<code>django</code>) + dev (<code>pytest</code>)</li>
+                    <li><span class="warning">3. Builds Não Reprodutíveis:</span> Sub-dependências mudam com o tempo</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 18: SOLUÇÃO 3 - POETRY CONCEITO -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>Solução Nível 3: Poetry</h2>
+            <div class="content">
+                <ul>
+                    <li><span class="highlight">O que é?</span> Ferramenta "tudo-em-um" para Python</li>
+                    <li><span class="highlight">O que gerencia?</span>
+                        <ul>
+                            <li>Metadados (substitui <code>setup.py</code>)</li>
+                            <li>Ambientes Virtuais (automatiza <code>venv</code>)</li>
+                            <li>Dependências (substitui <code>pip</code> e <code>requirements.txt</code>)</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 19: ARQUIVOS POETRY -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>Poetry: Os Arquivos-Chave</h2>
+            <div class="content">
+                <ul style="font-size: 1.3em;">
+                    <li><span class="highlight">pyproject.toml (O Coração)</span>
+                        <ul>
+                            <li><strong>O que você quer:</strong> Suas dependências diretas</li>
+                            <li>Separa prod (<code>[dependencies]</code>) e dev (<code>[group.dev]</code>)</li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">poetry.lock (A Garantia)</span>
+                        <ul>
+                            <li><strong>O que você tem:</strong> TODAS dependências com versões <em>exatas</em> e <em>hashes</em></li>
+                            <li><span class="warning">NÃO EDITE ESSE ARQUIVO!</span></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 20: DEMO 4 - POETRY -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>DEMO 4: O "Caminho Moderno" (Poetry)</h2>
+            <div class="content">
+                <ul style="font-size: 1.1em;">
+                    <li><span class="highlight">Projeto Legado (Python 3.7)</span>
+                        <ul>
+                            <li><code>cd projeto-legado</code></li>
+                            <li><code>pyenv local 3.7.13</code></li>
+                            <li><code>poetry init</code> (Defina Python <code>^3.7</code>)</li>
+                            <li><code>poetry add Flask==2.2.5</code></li>
+                            <li><strong>Rodar:</strong> <code>poetry run flask run</code></li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">Projeto Moderno (Python 3.11)</span>
+                        <ul>
+                            <li><code>cd ../projeto-moderno</code></li>
+                            <li><code>pyenv local 3.11.5</code></li>
+                            <li><code>poetry init</code> (Defina Python <code>^3.11</code>)</li>
+                            <li><code>poetry add "Flask>=3.0.0"</code></li>
+                            <li><code>poetry add pytest --group dev</code></li>
+                            <li><strong>Rodar:</strong> <code>poetry run flask run</code></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 21: BENEFÍCIO SEGURANÇA POETRY -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>💡 Benefício de Segurança (Poetry)</h2>
+            <div class="content">
+                <ul style="font-size: 1.2em;">
+                    <li><span class="success">1. Builds Reprodutíveis:</span>
+                        <ul>
+                            <li><code>poetry.lock</code> contém <strong>HASHES criptográficos</strong></li>
+                            <li><code>poetry install</code> verifica hashes</li>
+                            <li>Previne <strong>Ataques de Supply Chain</strong></li>
+                        </ul>
+                    </li>
+                    <li><span class="success">2. Separação de Dependências:</span>
+                        <ul>
+                            <li>Produção: <code>poetry install --no-dev</code></li>
+                            <li>Impede <code>pytest</code>, debuggers em prod</li>
+                            <li><strong>Menor superfície de ataque</strong></li>
+                        </ul>
+                    </li>
+                    <li><span class="success">3. Resolução Explícita:</span>
+                        <ul>
+                            <li><code>poetry add</code> <strong>falha</strong> se houver conflito</li>
+                            <li>Previne DoS e vulnerabilidades lógicas</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 22: COMPARATIVO -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>Resumo: Qual Usar?</h2>
+            <div class="content">
+                <table>
+                    <tr>
+                        <th>Ferramenta</th>
+                        <th>O que Gerencia?</th>
+                        <th>Resolve o Quê?</th>
+                    </tr>
+                    <tr>
+                        <td><code>pip</code> (Global)</td>
+                        <td>Pacotes (Global)</td>
+                        <td><span class="warning">NADA! (É o problema)</span></td>
+                    </tr>
+                    <tr>
+                        <td><code>venv</code></td>
+                        <td>Pacotes (Por Projeto)</td>
+                        <td><span class="success">Isolamento de Pacotes</span></td>
+                    </tr>
+                    <tr>
+                        <td><code>pyenv</code></td>
+                        <td>Versões do Python</td>
+                        <td><span class="success">Isolamento de Versão</span></td>
+                    </tr>
+                    <tr>
+                        <td><code>Poetry</code></td>
+                        <td>Dependências + Ambientes</td>
+                        <td><span class="success">Conflitos + Builds Reprodutíveis</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 23: RECOMENDAÇÕES -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h2>Recomendações (A Pirâmide da Sanidade)</h2>
+            <div class="content">
+                <ul style="font-size: 1.4em;">
+                    <li><span class="success">IDEAL (Projetos Novos):</span>
+                        <ul>
+                            <li>Use <strong>Poetry</strong> (ou PDM/Rye)</li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">SE PRECISO (Múltiplas Versões):</span>
+                        <ul>
+                            <li>Use <strong>pyenv + venv</strong></li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">O MÍNIMO (Regra de Ouro):</span>
+                        <ul>
+                            <li>Use <strong>venv</strong> para TODO projeto Python</li>
+                        </ul>
+                    </li>
+                    <li><span class="warning">NUNCA:</span>
+                        <ul>
+                            <li><strong>NUNCA</strong> use <code>sudo pip install</code> para projetos!</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SLIDE 24: FIM -->
+        <!-- ============================================ -->
+        <div class="slide">
+            <h1>Perguntas?</h1>
+            <div class="subtitle">Obrigado!</div>
+        </div>
+    </div>
+
+    <div class="slide-number">
+        <span id="current">1</span> / <span id="total">24</span>
+    </div>
+
+    <div class="navigation">
+        <button id="prev">◀ Anterior</button>
+        <button id="next">Próximo ▶</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prev');
+        const nextBtn = document.getElementById('next');
+        const currentNum = document.getElementById('current');
+        const totalNum = document.getElementById('total');
+
+        totalNum.textContent = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            currentNum.textContent = currentSlide + 1;
+            
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+        }
+
+        prevBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+        nextBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+            if (e.key === 'ArrowRight') showSlide(currentSlide + 1);
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>
